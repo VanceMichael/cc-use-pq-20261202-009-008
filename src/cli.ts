@@ -6,6 +6,7 @@ import { installation, readDocument } from './settings.js';
 import { Store } from './store.js';
 import { verifyPackage, proof } from './transfer.js';
 import { custodyManifest, publicationCheck } from './manifest.js';
+import { errataBoard, errataDetail } from './errata.js';
 
 interface Entry {
   line: number;
@@ -87,6 +88,7 @@ function help(args: string[]) {
     'handoff EDITOR DECISION              查看入选稿件的交接进度',
     'proof RECEIVER DEPOSIT               导出历史入藏凭单',
     'manifest LIBRARY FROM TO             输出馆藏对账记录',
+    'errata EDITOR list|ERRATA            查看勘误看板或单笔勘误依据',
   ].join('\n'));
 }
 
@@ -110,6 +112,10 @@ function queries(store: Store, verb: string, args: string[]) {
       count(args, 3);
       return custodyManifest(store.snapshot(), by, number(args[1], 'from', timeLimit),
         number(args[2], 'to', timeLimit + 1));
+    case 'errata':
+      count(args, 2);
+      if (args[1] === 'list') return errataBoard(store.snapshot(), by);
+      return errataDetail(store.snapshot(), by, id(args[1], 'errata'));
     default:
       throw new DeskError('unknown-command', '未知命令，请用 help 查询', 400);
   }
@@ -135,7 +141,7 @@ export function run(args: string[]) {
     finally { store.close(); }
     return 0;
   }
-  rule(['replay', 'compare', 'handoff', 'proof', 'manifest'].includes(verb),
+  rule(['replay', 'compare', 'handoff', 'proof', 'manifest', 'errata'].includes(verb),
     'unknown-command', '未知命令，请用 help 查询', 400);
   const store = localStore();
   try { output(queries(store, verb, values)); }

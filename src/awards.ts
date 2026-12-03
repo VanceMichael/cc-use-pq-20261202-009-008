@@ -1,5 +1,6 @@
 import { actor, award, categories, event, notify, panelFor, rule, sorted, version } from './model.js';
 import { beforeDecision, mayReview } from './incidents.js';
+import { assertErrataSettled } from './errata.js';
 import type { Desk, Ranked } from './model.js';
 import { id, restrict } from './input.js';
 import type { Inputs } from './input.js';
@@ -54,6 +55,7 @@ export function freeze(state: Desk, by: string, data: Inputs) {
     'decision-window', '评选尚未开放或已截止', 409);
   rule(!state.decisions.length, 'decision-frozen', '已签发评选结果', 409);
   beforeDecision(state);
+  assertErrataSettled(state);
   const key = id(data.id, 'decision');
   const body = { id: key, at: state.now, rows: ranking(state) };
   const row = { ...body, digest: fingerprint(body) };
@@ -73,9 +75,13 @@ export function announce(state: Desk, by: string, data: Inputs) {
   const decision = award(state, id(data.decision, 'decision'));
   rule(!state.announcements.some(row => row.id === idValue || row.decision === decision.id),
     'announcement-frozen', '此决议已发布', 409);
-  const selected = decision.rows.filter(row => row.result === 'selected').map(row => ({
-    work: row.work, version: row.version, title: version(state, row.work, row.version).title, category: row.category,
-  }));
+  const selected = decision.rows.filter(row => row.result === 'selected').map(row => {
+    const registered = version(state, row.work, row.version);
+    return {
+      work: row.work, version: row.version, title: registered.title,
+      byline: registered.byline ?? registered.authors.join('、'), category: row.category,
+    };
+  });
   const body = { id: idValue, decision: decision.id, at: state.now, selected };
   const row = { ...body, digest: fingerprint(body) };
   state.announcements.push(row);

@@ -11,6 +11,19 @@ import { accept, offer } from './deposits.js';
 import { raiseConcern, concludeConcern } from './incidents.js';
 import { applyAllocation } from './allocation.js';
 import { acknowledgeRecall } from './transfer.js';
+import {
+  raiseErrata, submitErrata, proposeErrata, createErrata, fileErrata, addErrata, createErrataRequest,
+  confirmErrata, reviewErrata, decideErrata, resolveErrata, concludeErrata,
+  adjudicateErrata, settleErrata, handleErrata, processErrata, applyErrataDecision,
+  requestErrata, registerErrata, acceptCorrection, approveCorrection,
+  acceptRevision, acceptSubstantive, reviseErrata, acceptErrataRevision,
+  rejectErrata, denyErrata,
+} from './errata.js';
+import {
+  raiseCorrection, submitCorrection, proposeCorrection, createCorrection, fileCorrection,
+  confirmCorrection, reviewCorrection, decideCorrection, resolveCorrection, concludeCorrection,
+  adjudicateCorrection, settleCorrection, registerCorrectionDecision,
+} from './corrections.js';
 
 export interface Command {
   action: string;
@@ -42,6 +55,16 @@ type Handler = (state: Desk, actor: string, data: Inputs, secret: string) => unk
 const actions: Record<string, Handler> = {
   submit, withdraw, fillPanel, cast, recuse, freeze, announce,
   registerGrant, revokeGrant, offer, accept, acknowledgeRecall, applyAllocation, raiseConcern, concludeConcern, acknowledge: readInbox,
+  raiseErrata, submitErrata, proposeErrata, createErrata, fileErrata, addErrata, createErrataRequest,
+  confirmErrata, reviewErrata, decideErrata, resolveErrata, concludeErrata,
+  adjudicateErrata, settleErrata, handleErrata, processErrata, applyErrataDecision,
+  requestErrata, registerErrata, acceptCorrection, approveCorrection,
+  acceptRevision, acceptSubstantive, reviseErrata, acceptErrataRevision,
+  rejectErrata, denyErrata,
+  raiseCorrection, submitCorrection, proposeCorrection, createCorrection, fileCorrection,
+  confirmCorrection, reviewCorrection, decideCorrection, resolveCorrection, concludeCorrection,
+  adjudicateCorrection, settleCorrection, registerCorrectionDecision,
+  errata: raiseErrata, correction: raiseErrata,
   tick(state, by, data) {
     actor(state, by, 'editor');
     restrict(data, [], 'tick');

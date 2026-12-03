@@ -3,7 +3,7 @@ import type { Contestant, Desk } from './model.js';
 import { enumeration, id, ids, integer, restrict, string } from './input.js';
 import type { Inputs } from './input.js';
 
-function endPanel(state: Desk, work: Contestant, why: 'replaced' | 'withdrawn') {
+export function endPanel(state: Desk, work: Contestant, why: 'replaced' | 'withdrawn') {
   const panel = panelFor(state, work);
   for (const assignment of panel?.assignments ?? []) {
     if (assignment.ended !== undefined) continue;
@@ -15,7 +15,7 @@ function endPanel(state: Desk, work: Contestant, why: 'replaced' | 'withdrawn') 
 
 export function submit(state: Desk, by: string, data: Inputs) {
   actor(state, by, 'author');
-  restrict(data, ['id', 'previous', 'title', 'text', 'authors', 'language', 'category', 'exclusions'], 'submission');
+  restrict(data, ['id', 'previous', 'title', 'byline', 'text', 'authors', 'language', 'category', 'exclusions'], 'submission');
   rule(state.now < state.policy.intakeUntil, 'intake-closed', '已过收稿时间', 409);
   const work = id(data.id, 'id');
   const predecessor = integer(data.previous, 'previous', 0, 1000);
@@ -35,6 +35,7 @@ export function submit(state: Desk, by: string, data: Inputs) {
   const row = {
     id: work, version: predecessor + 1, owner: by, authors,
     title: string(data.title, 'title', 160),
+    byline: data.byline === undefined ? authors.join('、') : string(data.byline, 'byline', 160),
     anonymousText: string(data.text, 'text', 30000),
     language: enumeration(data.language, languages, 'language'),
     category: enumeration(data.category, categories, 'category'),

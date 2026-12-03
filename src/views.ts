@@ -35,6 +35,7 @@ export function authorView(state: Desk, by: string, id: string) {
     decision: state.decisions[0]?.rows.find(row => row.work === id) ?? null,
     grants: state.grants.filter(row => row.author === by && row.work === id),
     authorizations: coverageAt(state, work.id, work.version, state.now),
+    errata: state.errata.filter(row => row.work === id),
   }))[0];
 }
 
@@ -45,8 +46,11 @@ export function editorQueue(state: Desk, by: string) {
     const panel = panelFor(state, work);
     const tried = new Set(panel?.assignments.map(row => row.reviewer) ?? []);
     return {
-      work: work.id, version: work.version, title: work.title, language: work.language,
+      work: work.id, version: work.version, title: work.title, byline: work.byline ?? work.authors.join('、'),
+      language: work.language,
       withdrawn: work.withdrawnAt !== undefined, ...coverage(state, panel),
+      errataPending: state.errata.filter(item => item.work === work.id &&
+        (item.state === 'open' || item.state === 'confirmed')).length,
       eligibleAvailable: state.policy.actors.filter(person => eligible(state, work, person) &&
         !tried.has(person.id) && (usage.get(person.id) ?? 0) < person.load).length,
       panel: panel?.id ?? null,

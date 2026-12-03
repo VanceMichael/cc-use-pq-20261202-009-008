@@ -1,4 +1,5 @@
 import type { Concern } from './incidents.js';
+import type { Errata } from './errata.js';
 
 export type Role = 'author' | 'reviewer' | 'editor' | 'library';
 export type Category = 'novel' | 'short';
@@ -46,6 +47,8 @@ export interface Contestant {
   version: number;
   owner: string;
   authors: string[];
+  /** 馆藏登记的署名写法；与作者账号身份（authors）相互独立。 */
+  byline?: string;
   title: string;
   anonymousText: string;
   language: Language;
@@ -132,7 +135,7 @@ export interface Announcement {
   id: string;
   decision: string;
   at: number;
-  selected: { work: string; version: number; title: string; category: Category }[];
+  selected: { work: string; version: number; title: string; byline?: string; category: Category }[];
   digest: string;
 }
 
@@ -161,6 +164,7 @@ export interface Desk {
   serial: number;
   works: Contestant[];
   concerns: Concern[];
+  errata: Errata[];
   panels: Panel[];
   ballots: Ballot[];
   grants: Grant[];
@@ -193,7 +197,7 @@ export function sorted(a: string, b: string) { return a < b ? -1 : a > b ? 1 : 0
 export function startDesk(policy: Policy): Desk {
   return {
     policy, revision: 0, now: 0, serial: 0,
-    works: [], concerns: [], panels: [], ballots: [], grants: [], decisions: [], deposits: [],
+    works: [], concerns: [], errata: [], panels: [], ballots: [], grants: [], decisions: [], deposits: [],
     announcements: [], events: [], inbox: [],
   };
 }

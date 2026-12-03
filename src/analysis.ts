@@ -97,7 +97,12 @@ export function manuscriptAudit(state:Desk, by:string, name:string) {
       version:work.version,submittedAt:work.submittedAt,withdrawnAt:work.withdrawnAt??null,
       ballotCount:counts.complete,ignoredBallots:counts.ignored,
       isCurrent:work===current, category:work.category,language:work.language,
+      title:work.title,byline:work.byline??work.authors.join('、'),
       assigned:panel?.assignments.length??0,storedGrants:state.grants.filter(g=>g.work===work.id&&g.version===work.version).length,
+      errata:state.errata.filter(item=>item.work===name&&
+        (item.baseVersion===work.version||item.confirmedVersion===work.version||
+         item.appliedVersion===work.version||item.resultingVersion===work.version))
+        .map(item=>({id:item.id,state:item.state,decision:item.decision??null})),
     };
   });
   return {work:name,latest:current.version,versions:rows};

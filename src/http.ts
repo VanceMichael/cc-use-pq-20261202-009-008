@@ -12,6 +12,7 @@ import { previewAllocation } from './allocation.js';
 import { custodyManifest, publicationCheck } from './manifest.js';
 import { panelAudit, workload, rightsAudit } from './audit.js';
 import { custodyView, proof, verifyPackage } from './transfer.js';
+import { decisionBasis, errataBoard, errataDetail, errataForWork } from './errata.js';
 
 function send(response: ServerResponse, status: number, value: unknown) {
   const body = JSON.stringify(value);
@@ -87,7 +88,7 @@ function range(query: URLSearchParams, end: number) {
 
 const endpoints: Record<string,number[]> = {
   reviews: [1,2], works: [2,3], editors: [2], decisions: [1,2,3],
-  deposits: [1,2,3], inbox: [1], announcements: [2],
+  deposits: [1,2,3], inbox: [1], announcements: [2], errata: [2], corrections: [2],
 };
 
 async function handle(store: Store, request: IncomingMessage, response: ServerResponse) {
@@ -153,6 +154,11 @@ async function handle(store: Store, request: IncomingMessage, response: ServerRe
     send(response,200,concernView(state,by,id(name,'work'),revision));
     return;
   }
+  if (resource === 'works' && (action === 'errata' || action === 'corrections')) {
+    parameters(search);
+    send(response,200,errataForWork(state,by,id(name,'work')));
+    return;
+  }
   if (resource === 'works' && action === 'audit') {
     parameters(search);
     const result=manuscriptAudit(state,by,id(name,'work'));
@@ -197,12 +203,22 @@ async function handle(store: Store, request: IncomingMessage, response: ServerRe
     if(name==='decision-check') { send(response,200,decisionDiagnostics(state,by));return; }
     if (name === 'queue') { send(response,200,editorQueue(state,by));return; }
     if (name === 'concerns') { send(response,200,concernBoard(state,by));return; }
+    if (name === 'errata' || name === 'corrections') { send(response,200,errataBoard(state,by));return; }
     if (name === 'workload') { send(response,200,workload(state,by));return; }
+  }
+  if (resource === 'errata' || resource === 'corrections') {
+    parameters(search);
+    send(response,200,errataDetail(state,by,id(name,'errata')));
+    return;
   }
   if (resource === 'decisions') {
     parameters(search);
     if (action==='handoff') {
       send(response,200,publicationCheck(state,by,id(name,'decision')));
+      return;
+    }
+    if (action==='basis' || action==='errata') {
+      send(response,200,decisionBasis(state,by,id(name,'decision')));
       return;
     }
     rule(!action,'missing-resource','没有这个接口',404);
